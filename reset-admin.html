@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Admin Account - SmartPrice Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #1e3a8a;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .credentials {
+            background: #1f2937;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .credentials div {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .credentials strong {
+            color: #60a5fa;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .success {
+            background: #10b981;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .step {
+            background: #f9fafb;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .step-number {
+            background: #8b5cf6;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔧 Reset Admin Account</h1>
+        <p class="subtitle">Clear old data and initialize the new admin account</p>
+
+        <div class="info-box">
+            <h3>⚠️ Why do you need this?</h3>
+            <p>Your browser has cached the old admin credentials. This tool will clear the old data and create a fresh
+                admin account with the new secure password.</p>
+        </div>
+
+        <div class="step">
+            <span class="step-number">1</span>
+            <strong>Click the button below to reset</strong>
+        </div>
+
+        <div class="step">
+            <span class="step-number">2</span>
+            <strong>Wait for confirmation message</strong>
+        </div>
+
+        <div class="step">
+            <span class="step-number">3</span>
+            <strong>Use the new credentials to login</strong>
+        </div>
+
+        <div class="credentials">
+            <div><strong>Username:</strong> smartpricemonitor</div>
+            <div><strong>Email:</strong> admin@smartprice.com</div>
+            <div><strong>Password:</strong> smartpricemonitor12345</div>
+        </div>
+
+        <button class="btn" onclick="resetAdmin()">🔄 Reset Admin Account Now</button>
+
+        <div class="success" id="successMsg">
+            ✅ Admin account reset successfully!<br>
+            <small>You can now login with the new credentials</small>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        function resetAdmin() {
+            try {
+                // Clear localStorage
+                localStorage.removeItem('smartPriceUsers');
+                localStorage.removeItem('currentUser');
+
+                // Force reload data.js which will recreate the admin account
+                location.reload();
+
+                // Show success message
+                setTimeout(() => {
+                    document.getElementById('successMsg').style.display = 'block';
+
+                    // Redirect to admin login after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'admin_login.html';
+                    }, 2000);
+                }, 500);
+
+            } catch (error) {
+                alert('Error resetting admin account: ' + error.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

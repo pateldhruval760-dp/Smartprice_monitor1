@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal Bucket - SmartPrice Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app-modern.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text text-anchor='middle' y='.9em' font-size='90'>🛒</text></svg>">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html" class="nav-brand">
+                <div class="brand-logo-container">
+                    <img src="https://ui-avatars.com/api/?name=SP&background=2563eb&color=fff" alt="Logo"
+                        class="brand-img">
+                </div>
+                <span>Smart Price</span>
+            </a>
+        </div>
+
+        <div class="nav-center">
+            <div class="nav-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search tracked items...">
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <div class="nav-links">
+                <a href="user-dashboard.html" class="nav-link">Dashboard</a>
+                <a href="categories.html" class="nav-link">Monitors</a>
+                <a href="wishlist.html" class="nav-link">Wishlist</a>
+                <a href="deal-bucket.html" class="nav-link active">Deal Bucket</a>
+
+            </div>
+
+            <div class="nav-actions">
+                <div class="user-avatar">
+                    <img src="https://ui-avatars.com/api/?name=User&background=random" alt="User">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <div class="main-container" style="padding-top: 2rem;">
+        <div class="deal-bucket-layout">
+            <!-- Deals List -->
+            <div class="deals-list" id="deals-list-container">
+                <!-- Dynamic Deals Loading... -->
+            </div>
+
+            <!-- Summary Sidebar -->
+            <div class="deals-summary">
+                <div class="savings-card">
+                    <h3>Savings Summary</h3>
+
+                    <div class="summary-row">
+                        <span>Total Items</span>
+                        <span id="summary-count">0 items</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Original Total</span>
+                        <span id="summary-total-original">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Estimated Taxes</span>
+                        <span>₹0</span>
+                    </div>
+
+                    <div class="summary-row total-savings">
+                        <span>Total Savings</span>
+                        <span style="color: #10b981;" id="summary-savings">-₹0</span>
+                    </div>
+
+                    <div class="summary-row final-price">
+                        <small>TOTAL BEST PRICE</small>
+                        <span id="summary-total">₹0</span>
+                    </div>
+
+                    <button class="checkout-btn"><i class="fas fa-shopping-cart"></i> Checkout All Items</button>
+
+                    <p
+                        style="text-align: center; color: var(--text-gray); font-size: 0.75rem; font-style: italic; margin-top: 1rem;">
+                        Price alerts were updated 12 minutes ago</p>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="rec-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="rec-text">
+                        <h4>Smart Recommendation</h4>
+                        <p>These items are at their historic 12-month low. We recommend completing your purchase now
+                            before prices rebound.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="modern-footer">
+        <div class="footer-grid" style="display: flex; justify-content: center; text-align: center;">
+            <div class="footer-brand">
+                <div class="brand-logo" style="justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-chart-line"></i>
+                    <span>SmartPrice</span>
+                </div>
+                <p style="max-width: 600px; margin: 0 auto;">Advanced price tracking and real-time alerts to help you
+                    save money on every purchase across all major retailers.</p>
+            </div>
+        </div>
+
+
+    </footer>
+    <script src="js/data.js"></script>
+    <script src="js/app-modern.js"></script>
+</body>
+
+</html>

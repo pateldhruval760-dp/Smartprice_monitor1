@@ -1,0 +1,213 @@
+\u003c!DOCTYPE html\u003e
+\u003chtml lang="en"\u003e
+\u003chead\u003e
+\u003cmeta charset="UTF-8"\u003e
+\u003cmeta name="viewport" content="width=device-width, initial-scale=1.0"\u003e
+\u003ctitle\u003eCheck Products - Debug\u003c/title\u003e
+\u003cstyle\u003e
+body {
+font-family: 'Courier New', monospace;
+background: #1a1a2e;
+color: #eee;
+padding: 20px;
+}
+.container {
+max-width: 1200px;
+margin: 0 auto;
+}
+h1 {
+color: #3b82f6;
+}
+.section {
+background: #16213e;
+padding: 20px;
+margin: 20px 0;
+border-radius: 8px;
+border: 1px solid #2563eb;
+}
+.product-item {
+background: #0f3460;
+padding: 10px;
+margin: 10px 0;
+border-radius: 4px;
+border-left: 3px solid #10b981;
+}
+.highlight {
+background: #fbbf24;
+color: #000;
+padding: 2px 6px;
+border-radius: 3px;
+font-weight: bold;
+}
+button {
+background: #3b82f6;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 6px;
+cursor: pointer;
+font-size: 16px;
+margin: 5px;
+}
+button:hover {
+background: #2563eb;
+}
+.error {
+color: #ef4444;
+}
+.success {
+color: #10b981;
+}
+\u003c/style\u003e
+\u003c/head\u003e
+\u003cbody\u003e
+\u003cdiv class="container"\u003e
+\u003ch1\u003e🔍 Product Storage Debugger\u003c/h1\u003e
+
+\u003cdiv class="section"\u003e
+\u003ch2\u003eSearch for Product #4481 (Vivo V60 5G)\u003c/h2\u003e
+\u003cdiv id="product4481Result"\u003eLoading...\u003c/div\u003e
+\u003c/div\u003e
+
+\u003cdiv class="section"\u003e
+\u003ch2\u003eAll Electronics Products\u003c/h2\u003e
+\u003cdiv id="electronicsProducts"\u003eLoading...\u003c/div\u003e
+\u003c/div\u003e
+
+\u003cdiv class="section"\u003e
+\u003ch2\u003eActions\u003c/h2\u003e
+\u003cbutton onclick="addVivoProduct()"\u003eAdd Vivo V60 5G Product\u003c/button\u003e
+\u003cbutton onclick="refreshData()"\u003eRefresh Data\u003c/button\u003e
+\u003cbutton onclick="window.location.href='comparison.html?category=electronics'"\u003eGo to
+Electronics\u003c/button\u003e
+\u003c/div\u003e
+
+\u003cdiv class="section"\u003e
+\u003ch2\u003eStorage Stats\u003c/h2\u003e
+\u003cdiv id="stats"\u003eLoading...\u003c/div\u003e
+\u003c/div\u003e
+\u003c/div\u003e
+
+\u003cscript src="js/data.js"\u003e\u003c/script\u003e
+\u003cscript\u003e
+function loadData() {
+const products = JSON.parse(localStorage.getItem('smartPriceProducts') || '[]');
+
+// Check for product 4481
+const product4481 = products.find(p =\u003e p.id === 4481);
+const result4481 = document.getElementById('product4481Result');
+
+if (product4481) {
+result4481.innerHTML = `
+\u003cdiv class="success"\u003e
+\u003ch3\u003e✅ Product Found!\u003c/h3\u003e
+\u003cp\u003e\u003cstrong\u003eID:\u003c/strong\u003e ${product4481.id}\u003c/p\u003e
+\u003cp\u003e\u003cstrong\u003eName:\u003c/strong\u003e ${product4481.name}\u003c/p\u003e
+\u003cp\u003e\u003cstrong\u003eCategory:\u003c/strong\u003e \u003cspan
+class="highlight"\u003e${product4481.category}\u003c/span\u003e\u003c/p\u003e
+\u003cp\u003e\u003cstrong\u003eDescription:\u003c/strong\u003e ${product4481.description || 'N/A'}\u003c/p\u003e
+\u003cp\u003e\u003cstrong\u003ePlatforms:\u003c/strong\u003e\u003c/p\u003e
+\u003cpre\u003e${JSON.stringify(product4481.platforms, null, 2)}\u003c/pre\u003e
+\u003c/div\u003e
+`;
+} else {
+result4481.innerHTML = `
+\u003cdiv class="error"\u003e
+\u003ch3\u003e❌ Product #4481 NOT FOUND\u003c/h3\u003e
+\u003cp\u003eThe Vivo V60 5G product is not in localStorage.\u003c/p\u003e
+\u003cp\u003eClick "Add Vivo V60 5G Product" button to add it.\u003c/p\u003e
+\u003c/div\u003e
+`;
+}
+
+// List all electronics products
+const electronicsProducts = products.filter(p =\u003e p.category === 'electronics');
+const electronicsDiv = document.getElementById('electronicsProducts');
+
+if (electronicsProducts.length \u003e 0) {
+electronicsDiv.innerHTML = `
+\u003cp\u003e\u003cstrong\u003eTotal:\u003c/strong\u003e ${electronicsProducts.length} products\u003c/p\u003e
+${electronicsProducts.map(p =\u003e `
+\u003cdiv class="product-item"\u003e
+\u003cstrong\u003eID ${p.id}:\u003c/strong\u003e ${p.name}
+${p.id === 4481 ? '\u003cspan class="highlight"\u003eTARGET\u003c/span\u003e' : ''}
+\u003c/div\u003e
+`).join('')}
+`;
+} else {
+electronicsDiv.innerHTML = '\u003cp class="error"\u003eNo electronics products found!\u003c/p\u003e';
+}
+
+// Stats
+const statsDiv = document.getElementById('stats');
+const categoryCount = {};
+products.forEach(p =\u003e {
+categoryCount[p.category] = (categoryCount[p.category] || 0) + 1;
+});
+
+statsDiv.innerHTML = `
+\u003cp\u003e\u003cstrong\u003eTotal Products:\u003c/strong\u003e ${products.length}\u003c/p\u003e
+\u003cp\u003e\u003cstrong\u003eBy Category:\u003c/strong\u003e\u003c/p\u003e
+\u003cul\u003e
+${Object.entries(categoryCount).map(([cat, count]) =\u003e
+`\u003cli\u003e${cat}: ${count}\u003c/li\u003e`
+).join('')}
+\u003c/ul\u003e
+`;
+}
+
+function addVivoProduct() {
+const products = JSON.parse(localStorage.getItem('smartPriceProducts') || '[]');
+
+// Check if it already exists
+if (products.find(p =\u003e p.id === 4481)) {
+alert('Product #4481 already exists!');
+return;
+}
+
+// Add the Vivo V60 5G product
+const vivoProduct = {
+id: 4481,
+name: "Vivo V60 5G",
+category: "electronics",
+description: "Vivo V60 5G smartphone with advanced camera system, powerful processor, and long-lasting battery.",
+image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
+platforms: {
+amazon: {
+mrp: 35999,
+price: 28999,
+rating: 4.5,
+discount: 19,
+delivery: "2 days",
+available: true,
+url: "https://www.amazon.in"
+},
+flipkart: {
+mrp: 35999,
+price: 29499,
+rating: 4.4,
+discount: 18,
+delivery: "3 days",
+available: true,
+url: "https://www.flipkart.com"
+}
+},
+trending: true
+};
+
+products.push(vivoProduct);
+localStorage.setItem('smartPriceProducts', JSON.stringify(products));
+
+alert('✅ Vivo V60 5G product added successfully!');
+refreshData();
+}
+
+function refreshData() {
+loadData();
+}
+
+// Load data on page load
+loadData();
+\u003c/script\u003e
+\u003c/body\u003e
+\u003c/html\u003e

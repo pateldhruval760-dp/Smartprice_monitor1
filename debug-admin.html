@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+        }
+        .debug-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #2a2a2a;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 95%;
+            border: 1px solid #444;
+        }
+        .form-input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+        #debug-log {
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Debug Admin Panel - Add Product Test</h1>
+    
+    <div class="debug-section">
+        <h2>Debug Log</h2>
+        <div id="debug-log"></div>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="debug-section">
+        <h2>Test Add Product Button</h2>
+        <button id="test-add-btn" onclick="testOpenModal()">Test Add Product Modal</button>
+        <button onclick="checkElements()">Check Required Elements</button>
+    </div>
+
+    <div class="debug-section">
+        <h2>Direct Product Addition</h2>
+        <input type="text" id="direct-name" placeholder="Product Name" class="form-input">
+        <input type="number" id="direct-price" placeholder="Price" class="form-input">
+        <button onclick="directAddProduct()">Add Product Directly</button>
+    </div>
+
+    <!-- Test Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add New Product</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-input" id="edit-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input" id="edit-category">
+                        <option value="electronics">Electronics</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="home">Home & Living</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Amazon Price (₹)</label>
+                    <input type="number" class="form-input" id="edit-price-amazon" placeholder="e.g. 800">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Flipkart Price (₹)</label>
+                    <input type="number" class="form-input" id="edit-price-flipkart" placeholder="e.g. 850">
+                </div>
+
+                <div style="text-align: right; margin-top: 2rem;">
+                    <button type="button" onclick="closeTestModal()">Cancel</button>
+                    <button type="submit" style="margin-left: 1rem;">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        let debugLog = [];
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push(`[${timestamp}] ${message}`);
+            updateDebugLog();
+            console.log(message);
+        }
+
+        function updateDebugLog() {
+            const logElement = document.getElementById('debug-log');
+            logElement.innerHTML = debugLog.join('<br>');
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            debugLog = [];
+            updateDebugLog();
+        }
+
+        function checkElements() {
+            log('=== Checking Required Elements ===');
+            
+            const modal = document.getElementById('productModal');
+            log(`Modal found: ${modal ? 'YES' : 'NO'}`);
+            
+            const form = document.getElementById('productForm');
+            log(`Form found: ${form ? 'YES' : 'NO'}`);
+            
+            const nameField = document.getElementById('edit-name');
+            log(`Name field found: ${nameField ? 'YES' : 'NO'}`);
+            
+            const categoryField = document.getElementById('edit-category');
+            log(`Category field found: ${categoryField ? 'YES' : 'NO'}`);
+            
+            log(`Products array length: ${products ? products.length : 'UNDEFINED'}`);
+            log(`saveProducts function: ${typeof saveProducts}`);
+        }
+
+        function testOpenModal() {
+            log('=== Testing Modal Open ===');
+            
+            const modal = document.getElementById('productModal');
+            if (!modal) {
+                log('ERROR: Modal not found!');
+                return;
+            }
+            
+            log('Setting modal display to flex...');
+            modal.style.display = 'flex';
+            
+            log('Modal should now be visible');
+            
+            // Focus name field
+            setTimeout(() => {
+                const nameField = document.getElementById('edit-name');
+                if (nameField) {
+                    nameField.focus();
+                    log('Name field focused');
+                }
+            }, 100);
+        }
+
+        function closeTestModal() {
+            log('Closing modal...');
+            const modal = document.getElementById('productModal');
+            if (modal) {
+                modal.style.display = 'none';
+                log('Modal closed');
+            }
+        }
+
+        function directAddProduct() {
+            const name = document.getElementById('direct-name').value;
+            const price = parseInt(document.getElementById('direct-price').value);
+            
+            if (!name || !price) {
+                log('ERROR: Name and price required');
+                return;
+            }
+            
+            log(`=== Adding Product: ${name} ===`);
+            
+            try {
+                const newProduct = {
+                    id: Date.now(),
+                    name: name,
+                    category: "electronics",
+                    description: "Debug test product",
+                    image: "📦",
+                    trending: true,
+                    platforms: {
+                        amazon: { 
+                            mrp: price + 200, 
+                            price: price, 
+                            rating: 4.5, 
+                            discount: Math.round(200 / (price + 200) * 100), 
+                            delivery: "1 day", 
+                            available: true, 
+                            url: "", 
+                            description: name 
+                        },
+                        flipkart: { 
+                            mrp: price + 200, 
+                            price: price + 50, 
+                            rating: 4.2, 
+                            discount: Math.round(150 / (price + 200) * 100), 
+                            delivery: "2 days", 
+                            available: true, 
+                            url: "", 
+                            description: name 
+                        }
+                    }
+                };
+
+                log(`Product object created with ID: ${newProduct.id}`);
+                
+                products.push(newProduct);
+                log(`Product added to array. New length: ${products.length}`);
+                
+                saveProducts();
+                log('Product saved to localStorage');
+                
+                log('SUCCESS: Product added successfully!');
+                
+                // Clear inputs
+                document.getElementById('direct-name').value = '';
+                document.getElementById('direct-price').value = '';
+                
+            } catch (error) {
+                log(`ERROR: ${error.message}`);
+            }
+        }
+
+        // Form submission handler
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            log('=== Form Submitted ===');
+            
+            const name = document.getElementById('edit-name').value;
+            const category = document.getElementById('edit-category').value;
+            const priceAmazon = parseInt(document.getElementById('edit-price-amazon').value) || 0;
+            const priceFlipkart = parseInt(document.getElementById('edit-price-flipkart').value) || 0;
+            
+            log(`Name: ${name}`);
+            log(`Category: ${category}`);
+            log(`Amazon Price: ${priceAmazon}`);
+            log(`Flipkart Price: ${priceFlipkart}`);
+            
+            if (!name) {
+                log('ERROR: Product name required');
+                alert('Product name is required');
+                return;
+            }
+            
+            if (priceAmazon <= 0 && priceFlipkart <= 0) {
+                log('ERROR: At least one price required');
+                alert('At least one price is required');
+                return;
+            }
+            
+            try {
+                const newProduct = {
+                    id: Date.now(),
+                    name: name,
+                    category: category,
+                    description: "Product added via debug form",
+                    image: "📦",
+                    trending: true,
+                    platforms: {
+                        amazon: { 
+                            mrp: priceAmazon + 200, 
+                            price: priceAmazon, 
+                            rating: 4.5, 
+                            discount: priceAmazon > 0 ? Math.round(200 / (priceAmazon + 200) * 100) : 0, 
+                            delivery: "1 day", 
+                            available: priceAmazon > 0, 
+                            url: "", 
+                            description: name 
+                        },
+                        flipkart: { 
+                            mrp: priceFlipkart + 200, 
+                            price: priceFlipkart, 
+                            rating: 4.2, 
+                            discount: priceFlipkart > 0 ? Math.round(200 / (priceFlipkart + 200) * 100) : 0, 
+                            delivery: "2 days", 
+                            available: priceFlipkart > 0, 
+                            url: "", 
+                            description: name 
+                        }
+                    }
+                };
+
+                products.push(newProduct);
+                saveProducts();
+                
+                log(`SUCCESS: "${name}" added successfully!`);
+                alert(`Product "${name}" added successfully!`);
+                
+                closeTestModal();
+                
+                // Reset form
+                document.getElementById('productForm').reset();
+                
+            } catch (error) {
+                log(`ERROR: ${error.message}`);
+                alert(`Error: ${error.message}`);
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            log('Debug page loaded');
+            checkElements();
+        });
+    </script>
+</body>
+</html>

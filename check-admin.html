@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Account Checker</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #000;
+            padding: 30px;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #00ff00;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #0a0a0a;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #00ff00;
+        }
+
+        .label {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        .value {
+            color: #00ffff;
+            margin-left: 20px;
+        }
+
+        .error {
+            color: #ff0000;
+        }
+
+        .success {
+            color: #00ff00;
+        }
+
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #00cc00;
+        }
+
+        .red-btn {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        .red-btn:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 ADMIN ACCOUNT CHECKER</h1>
+
+        <div class="section">
+            <div class="label">SYSTEM STATUS:</div>
+            <div class="value" id="status">Checking...</div>
+        </div>
+
+        <div class="section">
+            <div class="label">TOTAL USERS IN SYSTEM:</div>
+            <div class="value" id="totalUsers">-</div>
+        </div>
+
+        <div class="section">
+            <div class="label">ADMIN ACCOUNTS FOUND:</div>
+            <div class="value" id="adminCount">-</div>
+        </div>
+
+        <div class="section">
+            <div class="label">ADMIN ACCOUNT DETAILS:</div>
+            <div class="value" id="adminDetails">-</div>
+        </div>
+
+        <div class="section">
+            <div class="label">EXPECTED CREDENTIALS:</div>
+            <div class="value">
+                Username: admin<br>
+                Email: admin@smartprice.com<br>
+                Password: Admin@2026#Secure
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="checkAdmin()">🔄 Refresh Check</button>
+            <button class="red-btn" onclick="resetAdmin()">🔧 Force Reset Admin</button>
+            <button onclick="testLogin()">🧪 Test Login</button>
+        </div>
+
+        <div class="section" id="testResult" style="display: none;">
+            <div class="label">TEST RESULT:</div>
+            <div class="value" id="testOutput">-</div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        function checkAdmin() {
+            const statusEl = document.getElementById('status');
+            const totalUsersEl = document.getElementById('totalUsers');
+            const adminCountEl = document.getElementById('adminCount');
+            const adminDetailsEl = document.getElementById('adminDetails');
+
+            try {
+                // Check if users array exists
+                if (typeof users === 'undefined') {
+                    statusEl.innerHTML = '<span class="error">❌ ERROR: users array not found!</span>';
+                    return;
+                }
+
+                // Count total users
+                totalUsersEl.textContent = users.length;
+
+                // Find admin accounts
+                const admins = users.filter(u => u.role === 'admin');
+                adminCountEl.textContent = admins.length;
+
+                if (admins.length === 0) {
+                    statusEl.innerHTML = '<span class="error">❌ NO ADMIN ACCOUNT FOUND!</span>';
+                    adminDetailsEl.innerHTML = '<span class="error">No admin account exists in the system</span>';
+                } else {
+                    statusEl.innerHTML = '<span class="success">✅ ADMIN ACCOUNT EXISTS</span>';
+
+                    let details = '';
+                    admins.forEach((admin, index) => {
+                        details += `<br><br>Admin #${index + 1}:<br>`;
+                        details += `ID: ${admin.id}<br>`;
+                        details += `Name: ${admin.name}<br>`;
+                        details += `Email: ${admin.email}<br>`;
+                        details += `Username: ${admin.username || 'N/A'}<br>`;
+                        details += `Password: ${admin.password}<br>`;
+                        details += `Role: ${admin.role}<br>`;
+                        details += `System Admin: ${admin.isSystemAdmin ? 'Yes' : 'No'}`;
+                    });
+                    adminDetailsEl.innerHTML = details;
+                }
+
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">❌ ERROR: ' + error.message + '</span>';
+            }
+        }
+
+        function resetAdmin() {
+            if (confirm('This will clear all user data and recreate the admin account. Continue?')) {
+                localStorage.removeItem('smartPriceUsers');
+                localStorage.removeItem('currentUser');
+                alert('Admin account reset! Page will reload...');
+                location.reload();
+            }
+        }
+
+        function testLogin() {
+            const testResultEl = document.getElementById('testResult');
+            const testOutputEl = document.getElementById('testOutput');
+
+            testResultEl.style.display = 'block';
+
+            const username = 'admin';
+            const password = 'Admin@2026#Secure';
+
+            const adminUser = users.find(u =>
+                (u.email === username || u.username === username) &&
+                u.password === password &&
+                u.role === 'admin'
+            );
+
+            if (adminUser) {
+                testOutputEl.innerHTML = '<span class="success">✅ LOGIN TEST PASSED!<br>Admin account can login successfully</span>';
+            } else {
+                testOutputEl.innerHTML = '<span class="error">❌ LOGIN TEST FAILED!<br>Credentials do not match</span>';
+            }
+        }
+
+        // Auto-check on page load
+        window.onload = checkAdmin;
+    </script>
+</body>
+
+</html>

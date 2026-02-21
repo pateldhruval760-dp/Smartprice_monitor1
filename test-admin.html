@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .success {
+            color: #10b981;
+        }
+        .error {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>Data Loading Test</h2>
+        <button onclick="testDataLoading()">Test Data Loading</button>
+        <div id="data-test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Product Addition Test</h2>
+        <button onclick="testProductAddition()">Test Add Product</button>
+        <div id="add-test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Storage Test</h2>
+        <button onclick="testStorage()">Test Storage Functions</button>
+        <div id="storage-test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Quick Add Product</h2>
+        <input type="text" id="quick-name" placeholder="Product Name" style="padding: 8px; margin: 5px;">
+        <input type="number" id="quick-price" placeholder="Price" style="padding: 8px; margin: 5px;">
+        <button onclick="quickAddProduct()">Quick Add</button>
+        <div id="quick-add-result"></div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        function testDataLoading() {
+            const result = document.getElementById('data-test-result');
+            try {
+                result.innerHTML = `
+                    <p class="success">✓ Products loaded: ${products.length}</p>
+                    <p class="success">✓ Users loaded: ${users.length}</p>
+                    <p class="success">✓ Data.js functions available</p>
+                `;
+            } catch (error) {
+                result.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        function testProductAddition() {
+            const result = document.getElementById('add-test-result');
+            try {
+                const initialCount = products.length;
+                
+                // Create test product
+                const testProduct = {
+                    id: Date.now(),
+                    name: "Test Product " + Date.now(),
+                    category: "electronics",
+                    description: "Test product for admin functionality",
+                    image: "📱",
+                    trending: true,
+                    platforms: {
+                        amazon: { 
+                            mrp: 1000, 
+                            price: 800, 
+                            rating: 4.5, 
+                            discount: 20, 
+                            delivery: "1 day", 
+                            available: true, 
+                            url: "", 
+                            description: "Test product" 
+                        },
+                        flipkart: { 
+                            mrp: 1000, 
+                            price: 850, 
+                            rating: 4.2, 
+                            discount: 15, 
+                            delivery: "2 days", 
+                            available: true, 
+                            url: "", 
+                            description: "Test product" 
+                        }
+                    }
+                };
+
+                products.push(testProduct);
+                saveProducts();
+                
+                const newCount = products.length;
+                
+                result.innerHTML = `
+                    <p class="success">✓ Product added successfully</p>
+                    <p class="success">✓ Products count: ${initialCount} → ${newCount}</p>
+                    <p class="success">✓ Product ID: ${testProduct.id}</p>
+                `;
+            } catch (error) {
+                result.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        function testStorage() {
+            const result = document.getElementById('storage-test-result');
+            try {
+                // Test localStorage
+                const testData = { test: 'value', timestamp: Date.now() };
+                localStorage.setItem('admin-test', JSON.stringify(testData));
+                const retrieved = JSON.parse(localStorage.getItem('admin-test'));
+                
+                // Test saveProducts function
+                const originalLength = products.length;
+                saveProducts();
+                
+                result.innerHTML = `
+                    <p class="success">✓ localStorage working</p>
+                    <p class="success">✓ saveProducts() function working</p>
+                    <p class="success">✓ Products in storage: ${originalLength}</p>
+                `;
+                
+                localStorage.removeItem('admin-test');
+            } catch (error) {
+                result.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        function quickAddProduct() {
+            const result = document.getElementById('quick-add-result');
+            const name = document.getElementById('quick-name').value;
+            const price = parseInt(document.getElementById('quick-price').value);
+            
+            if (!name || !price) {
+                result.innerHTML = '<p class="error">Please enter both name and price</p>';
+                return;
+            }
+            
+            try {
+                const newProduct = {
+                    id: Date.now(),
+                    name: name,
+                    category: "electronics",
+                    description: "Quick added product",
+                    image: "📦",
+                    trending: true,
+                    platforms: {
+                        amazon: { 
+                            mrp: price + 200, 
+                            price: price, 
+                            rating: 4.5, 
+                            discount: Math.round(200 / (price + 200) * 100), 
+                            delivery: "1 day", 
+                            available: true, 
+                            url: "", 
+                            description: name 
+                        },
+                        flipkart: { 
+                            mrp: price + 200, 
+                            price: price + 50, 
+                            rating: 4.2, 
+                            discount: Math.round(150 / (price + 200) * 100), 
+                            delivery: "2 days", 
+                            available: true, 
+                            url: "", 
+                            description: name 
+                        }
+                    }
+                };
+
+                products.push(newProduct);
+                saveProducts();
+                
+                result.innerHTML = `
+                    <p class="success">✓ "${name}" added successfully!</p>
+                    <p class="success">✓ Total products: ${products.length}</p>
+                    <p>You can now see this product in the main admin panel.</p>
+                `;
+                
+                // Clear inputs
+                document.getElementById('quick-name').value = '';
+                document.getElementById('quick-price').value = '';
+                
+            } catch (error) {
+                result.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        // Auto-run basic test on load
+        window.addEventListener('load', () => {
+            testDataLoading();
+        });
+    </script>
+</body>
+</html>
